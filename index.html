@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เมนูเกมรวม: XO (Tic-Tac-Toe)</title>
+    <style>
+        /* --- CSS Global Styles --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #e0f7fa; /* Light Cyan */
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        h1 {
+            color: #00796b;
+            margin-bottom: 30px;
+        }
+        
+        /* --- Shared Screen Styles --- */
+        .screen {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 450px; /* ลดขนาดหน้าจอหลักเล็กน้อย */
+            text-align: center;
+            display: none; /* ซ่อนทุกหน้าจอเริ่มต้น */
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .screen h2 {
+            color: #004d40;
+            border-bottom: 2px solid #e0f7fa;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .menu-button {
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            background-color: #00bcd4; /* Cyan */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px #00838f;
+            width: 80%; /* ทำให้ปุ่มเมนูใหญ่ขึ้น */
+        }
+        
+        .menu-button:hover {
+            background-color: #00acc1;
+        }
+        
+        .menu-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px #00838f;
+        }
+
+        .back-button {
+            margin-top: 20px;
+            background-color: #ff6e40; /* Deep Orange */
+            box-shadow: 0 3px #bf360c;
+        }
+
+        .back-button:hover {
+            background-color: #ff3d00;
+        }
+        
+        /* --- Setup Input Styles --- */
+        #player-name, #difficulty-select {
+            padding: 10px;
+            margin: 15px 0;
+            width: 80%;
+            max-width: 250px;
+            border: 2px solid #5d9cec;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        /* --- Game Area Styles --- */
+        #game-area {
+            max-width: 400px;
+            padding: 20px;
+        }
+        
+        #game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 310px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 5px;
+            background-color: #2c3e50;
+            border: 5px solid #2c3e50;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            background-color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+
+        .cell.x-mark { color: #e74c3c; }
+        .cell.o-mark { color: #3498db; }
+
+        #status {
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            min-height: 30px;
+            transition: color 0.3s;
+        }
+        
+        .winning-cell {
+            background-color: #2ecc71 !important;
+            color: white !important;
+            animation: pulse 0.5s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+
+        #reset-button {
+            padding: 10px 20px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+            background-color: #f67280;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        
+        /* --- About Screen Styles --- */
+        #about-screen p {
+            text-align: left;
+            margin: 15px 0;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+        #about-screen strong {
+            color: #004d40;
+        }
+        #about-screen ul {
+            text-align: left;
+            list-style-position: inside;
+        }
+    </style>
+</head>
+<body>
+    <h1>🕹️ ศูนย์รวมเกม 🕹️</h1>
+
+    <div id="main-menu" class="screen">
+        <h2>เมนูหลัก</h2>
+        <button class="menu-button" onclick="showScreen('game-selection-screen')">
+            🎮 เกม (Games)
+        </button>
+        <button class="menu-button" onclick="showScreen('about-screen')">
+            ℹ️ ผู้จัดทำ (About)
+        </button>
+    </div>
+
+    <div id="game-selection-screen" class="screen">
+        <h2>เลือกเกม</h2>
+        <button class="menu-button" onclick="showGame('xo')">
+            ❌⭕ XO (Tic-Tac-Toe)
+        </button>
+        <button class="menu-button back-button" onclick="showScreen('main-menu')">
+            < กลับสู่เมนูหลัก
+        </button>
+    </div>
+
+    <div id="xo-setup-screen" class="screen">
+        <h2>ตั้งค่าเกม XO</h2>
+        <input type="text" id="player-name" placeholder="ชื่อผู้เล่น">
+        
+        <select id="difficulty-select">
+            <option value="easy">ง่าย (Easy)</option>
+            <option value="medium">กลาง (Medium)</option>
+            <option value="hard">ยาก (Hard)</option>
+        </select>
+        
+        <button class="menu-button" id="start-xo-button">
+            ▶️ เริ่มเกม
+        </button>
+        <button class="menu-button back-button" onclick="showScreen('game-selection-screen')">
+            < กลับสู่หน้าเลือกเกม
+        </button>
+    </div>
+
+    <div id="game-area" class="screen">
+        <h2>❌⭕ เกม XO vs. โรบ็อต</h2>
+        <div id="game-info">
+            <span id="player-display">ผู้เล่น: **-**</span>
+            <span id="score-display">คะแนน: **0** (ระดับ: ง่าย)</span>
+        </div>
+        
+        <div id="status"></div>
+        
+        <div id="game-board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+        
+        <button id="reset-button">เล่นตาถัดไป</button>
+        <button class="menu-button back-button" onclick="showScreen('xo-setup-screen')">
+            < กลับสู่การตั้งค่า
+        </button>
+    </div>
+
+    <div id="about-screen" class="screen">
+        <h2>ℹ️ ข้อมูลผู้จัดทำ</h2>
+        <p>โปรเจกต์เกม XO นี้ได้รับการปรับปรุงเพื่อเพิ่มคุณสมบัติต่าง ๆ ดังนี้:</p>
+        <ul>
+            <li>**ระบบเมนูหลัก:** สามารถเลือกเล่นเกมหรือเข้าดูข้อมูลได้</li>
+            <li>**ระบบคะแนน:** (ชนะ +10, เสมอ +2, แพ้ -5)</li>
+            <li>**ระดับความยาก:** (ง่าย, กลาง, ยาก/Minimax)</li>
+            <li>**เอฟเฟกต์การเล่น:** (🏆 ชนะ, 😭 แพ้, 🤝 เสมอ)</li>
+        </ul>
+        <p><strong>ผู้พัฒนาต้นแบบ (AI):</strong> Gemini (Google)</p>
+        <p><strong>ผู้ปรับปรุงและใช้งาน:</strong> 
+        <br> **ด.ช.สรุจฐ์ ราชวงษ์** <br> **ชั้น ม.2/12 เลขที่ 18**</p>
+        
+        <button class="menu-button back-button" onclick="showScreen('main-menu')">
+            < กลับสู่เมนูหลัก
+        </button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Global Screen Management ---
+            const SCREENS = {
+                'main-menu': document.getElementById('main-menu'),
+                'game-selection-screen': document.getElementById('game-selection-screen'),
+                'xo-setup-screen': document.getElementById('xo-setup-screen'),
+                'game-area': document.getElementById('game-area'),
+                'about-screen': document.getElementById('about-screen'),
+            };
+
+            // ฟังก์ชันหลักในการสลับหน้าจอ
+            function showScreen(screenId) {
+                Object.values(SCREENS).forEach(screen => {
+                    screen.style.display = 'none';
+                });
+                SCREENS[screenId].style.display = 'flex'; // ใช้ flex เพื่อให้จัดกึ่งกลางและโครงสร้างถูกต้อง
+            }
+
+            window.showScreen = showScreen; // ทำให้ฟังก์ชันสามารถเรียกใช้จาก HTML onclick ได้
+            showScreen('main-menu'); // **เริ่มที่หน้าเมนูหลัก**
+
+            // --- XO Game Variables and Elements ---
+            const playerNameInput = document.getElementById('player-name');
+            const difficultySelect = document.getElementById('difficulty-select'); 
+            const startXOButton = document.getElementById('start-xo-button');
+            const playerDisplay = document.getElementById('player-display');
+            const scoreDisplay = document.getElementById('score-display');
+            const statusDisplay = document.getElementById('status');
+            const resetButton = document.getElementById('reset-button');
+            const cells = document.querySelectorAll('#game-board .cell'); 
+
+            const WINNING_COMBINATIONS = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+
+            let gameBoard;
+            let isGameActive = false;
+            const HUMAN_PLAYER = 'X';
+            const AI_PLAYER = 'O';
+            let currentPlayerName = '';
+            let currentScore = 0;
+            let currentDifficulty = 'easy';
+
+            // --- Game Flow Functions ---
+
+            function showGame(gameId) {
+                if (gameId === 'xo') {
+                    showScreen('xo-setup-screen');
+                }
+            }
+            window.showGame = showGame; 
+
+            startXOButton.addEventListener('click', () => {
+                const name = playerNameInput.value.trim();
+                if (name) {
+                    currentPlayerName = name;
+                    currentScore = 0; 
+                    currentDifficulty = difficultySelect.value;
+                    
+                    playerDisplay.textContent = `ผู้เล่น: **${currentPlayerName} (X)**`;
+                    scoreDisplay.textContent = `คะแนน: **${currentScore}** (ระดับ: ${getDifficultyName(currentDifficulty)})`;
+
+                    showScreen('game-area');
+                    startGame(); 
+                } else {
+                    alert('กรุณาใส่ชื่อของคุณก่อนเริ่มเล่น!');
+                }
+            });
+            
+            function getDifficultyName(key) {
+                switch(key) {
+                    case 'easy': return 'ง่าย';
+                    case 'medium': return 'กลาง';
+                    case 'hard': return 'ยาก';
+                    default: return 'ไม่ทราบ';
+                }
+            }
+
+            function startGame() {
+                gameBoard = Array(9).fill(''); 
+                isGameActive = true;
+                statusDisplay.textContent = 'ตาของคุณ! (X)';
+                resetButton.textContent = 'เล่นตาถัดไป';
+
+                cells.forEach((cell, index) => {
+                    cell.textContent = '';
+                    cell.classList.remove('x-mark', 'o-mark', 'winning-cell');
+                    cell.removeEventListener('click', handleCellClick);
+                    cell.addEventListener('click', handleCellClick); // ผูก Event Listener
+                    cell.setAttribute('data-index', index); 
+                });
+            }
+            
+            function makeMove(cellElement, index, player) {
+                gameBoard[index] = player;
+                cellElement.textContent = player;
+                cellElement.classList.add(player === 'X' ? 'x-mark' : 'o-mark');
+            }
+            
+            function highlightWin(player) {
+                for (let combination of WINNING_COMBINATIONS) {
+                    if (combination.every(index => gameBoard[index] === player)) {
+                        combination.forEach(index => {
+                            cells[index].classList.add('winning-cell');
+                        });
+                        return;
+                    }
+                }
+            }
+
+
+            function checkWin(board, player) {
+                return WINNING_COMBINATIONS.some(combination => {
+                    return combination.every(index => board[index] === player);
+                });
+            }
+
+            function checkTie(board) {
+                return board.every(cell => cell !== '');
+            }
+
+            // ฟังก์ชันตรวจสอบผลลัพธ์และอัปเดตคะแนน (Win: +10, Tie: +2)
+            function checkResult() {
+                if (checkWin(gameBoard, HUMAN_PLAYER)) {
+                    statusDisplay.innerHTML = `🏆 **${currentPlayerName} ชนะ!** ได้รับ **10 แต้ม!** 🏆`;
+                    isGameActive = false;
+                    currentScore += 10; 
+                    scoreDisplay.textContent = `คะแนน: **${currentScore}** (ระดับ: ${getDifficultyName(currentDifficulty)})`;
+                    resetButton.textContent = 'เล่นอีกตา';
+                    highlightWin(HUMAN_PLAYER);
+                    return true;
+                }
+                if (checkTie(gameBoard)) {
+                    statusDisplay.textContent = '🤝 เสมอ! อีกนิดเดียว! ได้รับ **2 แต้ม**';
+                    isGameActive = false;
+                    currentScore += 2; 
+                    scoreDisplay.textContent = `คะแนน: **${currentScore}** (ระดับ: ${getDifficultyName(currentDifficulty)})`;
+                    resetButton.textContent = 'เล่นอีกตา';
+                    return true;
+                }
+                return false;
+            }
+
+            // --- AI Logic (Minimax) ---
+            
+            function getEmptyCells(board) {
+                return board.map((cell, index) => cell === '' ? index : null).filter(index => index !== null);
+            }
+            
+            function minimax(board, depth, isMaximizing) {
+                if (checkWin(board, AI_PLAYER)) return 10 - depth;
+                if (checkWin(board, HUMAN_PLAYER)) return depth - 10;
+                if (checkTie(board)) return 0;
+
+                const emptyCells = getEmptyCells(board);
+
+                if (isMaximizing) {
+                    let bestScore = -Infinity;
+                    for (let index of emptyCells) {
+                        board[index] = AI_PLAYER;
+                        let score = minimax(board, depth + 1, false);
+                        board[index] = '';
+                        bestScore = Math.max(score, bestScore);
+                    }
+                    return bestScore;
+                } else {
+                    let bestScore = Infinity;
+                    for (let index of emptyCells) {
+                        board[index] = HUMAN_PLAYER;
+                        let score = minimax(board, depth + 1, true);
+                        board[index] = '';
+                        bestScore = Math.min(score, bestScore);
+                    }
+                    return bestScore;
+                }
+            }
+
+            function getAiMove(board) {
+                const emptyCells = getEmptyCells(board);
+                if (emptyCells.length === 0) return -1;
+                
+                if (currentDifficulty === 'easy') {
+                    return emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                }
+                
+                if (currentDifficulty === 'medium') {
+                    for (let i of emptyCells) { // 1. Win
+                        let tempBoard = [...board]; tempBoard[i] = AI_PLAYER;
+                        if (checkWin(tempBoard, AI_PLAYER)) return i;
+                    }
+                    for (let i of emptyCells) { // 2. Block
+                        let tempBoard = [...board]; tempBoard[i] = HUMAN_PLAYER;
+                        if (checkWin(tempBoard, HUMAN_PLAYER)) return i;
+                    }
+                    if (board[4] === '') return 4;
+                    
+                    return emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                }
+
+                if (currentDifficulty === 'hard') {
+                    let bestScore = -Infinity;
+                    let bestMove = -1;
+
+                    for (let index of emptyCells) {
+                        board[index] = AI_PLAYER;
+                        let score = minimax(board, 0, false);
+                        board[index] = '';
+                        
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMove = index;
+                        }
+                    }
+                    return bestMove;
+                }
+
+                return -1;
+            }
+            
+            // ฟังก์ชันตา AI และอัปเดตคะแนน (Loss: -5, Tie: +2)
+            function aiTurn() {
+                if (!isGameActive) return;
+
+                const aiMoveIndex = getAiMove(gameBoard);
+                
+                if (aiMoveIndex !== -1) {
+                    const cellElement = cells[aiMoveIndex];
+                    makeMove(cellElement, aiMoveIndex, AI_PLAYER);
+
+                    if (checkWin(gameBoard, AI_PLAYER)) {
+                        statusDisplay.innerHTML = '🤖 **โรบ็อตชนะ!** 😭 เสีย **5 แต้ม!** 😭';
+                        isGameActive = false;
+                        currentScore -= 5; 
+                        scoreDisplay.textContent = `คะแนน: **${currentScore}** (ระดับ: ${getDifficultyName(currentDifficulty)})`;
+                        resetButton.textContent = 'เล่นอีกตา';
+                        highlightWin(AI_PLAYER);
+                    } else if (checkTie(gameBoard)) {
+                        statusDisplay.textContent = '🤝 เสมอ! อีกนิดเดียว! ได้รับ **2 แต้ม**';
+                        isGameActive = false;
+                        currentScore += 2; 
+                        scoreDisplay.textContent = `คะแนน: **${currentScore}** (ระดับ: ${getDifficultyName(currentDifficulty)})`;
+                        resetButton.textContent = 'เล่นอีกตา';
+                    } else {
+                        statusDisplay.textContent = `ตาของคุณ! (${HUMAN_PLAYER})`;
+                    }
+                }
+            }
+
+            function handleCellClick(e) {
+                const clickedCell = e.currentTarget; 
+                const clickedCellIndex = parseInt(clickedCell.getAttribute('data-index'));
+
+                if (!isGameActive || gameBoard[clickedCellIndex] !== '') return;
+
+                makeMove(clickedCell, clickedCellIndex, HUMAN_PLAYER);
+                
+                if (checkResult()) return;
+
+                statusDisplay.textContent = 'ตารอโรบ็อต... (O)';
+                setTimeout(aiTurn, 200); 
+            }
+
+            // ----------------------------------------------------
+            // 5. Event Binding
+            // ----------------------------------------------------
+            resetButton.addEventListener('click', startGame);
+
+        }); // ปิด document.addEventListener('DOMContentLoaded')
+    </script>
+</body>
+</html>
